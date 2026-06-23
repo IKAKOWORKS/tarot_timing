@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時期占い ✦ タロット</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0a14;
+    --card-bg: #1a1528;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #6e5a2a;
+    --purple-light: #9b6fc8;
+    --text: #e8dfc8;
+    --text-dim: #9e8e72;
+    --border: rgba(201,168,76,0.25);
+    --shadow: rgba(0,0,0,0.7);
+    --green: #4caf82;
+    --green-dim: rgba(76,175,130,0.15);
+    --amber: #e8a030;
+    --amber-dim: rgba(232,160,48,0.15);
+    --red: #c85050;
+    --red-dim: rgba(200,80,80,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Cormorant Garamond',Georgia,serif; min-height:100vh; overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset:0; background:radial-gradient(ellipse at 20% 20%,rgba(107,63,160,0.15) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(30,15,60,0.4) 0%,transparent 50%); pointer-events:none; z-index:0; }
+  .stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .star { position:absolute; background:white; border-radius:50%; animation:twinkle var(--dur,3s) ease-in-out infinite; animation-delay:var(--delay,0s); opacity:0; }
+  @keyframes twinkle { 0%,100%{opacity:0;transform:scale(1)} 50%{opacity:var(--brightness,.7);transform:scale(1.2)} }
+  .container { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:40px 20px 80px; }
+
+  header { text-align:center; margin-bottom:44px; }
+  .header-ornament { color:var(--gold); font-size:1.1rem; letter-spacing:.5em; margin-bottom:8px; opacity:.6; }
+  h1 { font-family:'Cinzel Decorative',serif; font-size:clamp(1.5rem,4vw,2.4rem); color:var(--gold-light); text-shadow:0 0 30px rgba(201,168,76,.3); line-height:1.3; margin-bottom:8px; }
+  .subtitle { font-style:italic; color:var(--text-dim); font-size:1rem; letter-spacing:.1em; }
+
+  .panel { background:linear-gradient(135deg,rgba(26,21,40,.9),rgba(19,15,30,.95)); border:1px solid var(--border); border-radius:12px; padding:22px 26px; margin-bottom:14px; box-shadow:0 4px 24px var(--shadow),inset 0 1px 0 rgba(201,168,76,.1); }
+  .panel-title { font-family:'Cinzel Decorative',serif; font-size:.68rem; color:var(--gold); letter-spacing:.3em; text-transform:uppercase; margin-bottom:14px; opacity:.85; }
+
+  .input-wrap { position:relative; }
+  .item-input { width:100%; padding:14px 16px; background:rgba(13,10,20,.8); border:1px solid var(--gold-dim); border-radius:8px; color:var(--text); font-family:'Cormorant Garamond',serif; font-size:1.05rem; outline:none; transition:all .25s; }
+  .item-input::placeholder { color:var(--text-dim); opacity:.6; font-style:italic; }
+  .item-input:focus { border-color:var(--gold); box-shadow:0 0 14px rgba(201,168,76,.15); }
+  .input-hint { margin-top:8px; font-size:.8rem; color:var(--text-dim); font-style:italic; line-height:1.6; }
+  .input-hint strong { color:var(--gold); font-style:normal; }
+  .example-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .example-chip { padding:4px 12px; background:rgba(201,168,76,.08); border:1px solid var(--gold-dim); border-radius:20px; font-size:.78rem; color:var(--text-dim); cursor:pointer; transition:all .2s; font-family:'Cormorant Garamond',serif; font-style:italic; }
+  .example-chip:hover { border-color:var(--gold); color:var(--gold-light); background:rgba(201,168,76,.14); }
+
+  .count-buttons { display:flex; gap:10px; }
+  .count-btn { flex:1; padding:12px 8px; background:transparent; border:1px solid var(--gold-dim); border-radius:8px; color:var(--text-dim); font-family:'Cormorant Garamond',serif; cursor:pointer; transition:all .25s; text-align:center; }
+  .count-btn:hover,.count-btn.active { border-color:var(--gold); color:var(--gold-light); background:rgba(201,168,76,.1); box-shadow:0 0 14px rgba(201,168,76,.15); }
+  .count-num { display:block; font-size:1.5rem; font-weight:700; margin-bottom:2px; }
+  .count-desc { display:block; font-size:.7rem; font-style:italic; opacity:.7; line-height:1.4; }
+
+  .toggle-row { display:flex; align-items:center; gap:14px; }
+  .toggle-label { font-size:1rem; color:var(--text-dim); flex:1; }
+  .toggle { position:relative; width:54px; height:28px; flex-shrink:0; }
+  .toggle input { display:none; }
+  .toggle-track { position:absolute; inset:0; background:rgba(201,168,76,.15); border:1px solid var(--gold-dim); border-radius:14px; cursor:pointer; transition:all .3s; }
+  .toggle input:checked ~ .toggle-track { background:rgba(201,168,76,.3); border-color:var(--gold); box-shadow:0 0 10px rgba(201,168,76,.2); }
+  .toggle-thumb { position:absolute; top:3px; left:3px; width:20px; height:20px; background:var(--gold-dim); border-radius:50%; transition:all .3s; pointer-events:none; }
+  .toggle input:checked ~ .toggle-track .toggle-thumb { left:29px; background:var(--gold-light); box-shadow:0 0 8px rgba(201,168,76,.5); }
+
+  .draw-btn { width:100%; padding:18px; background:linear-gradient(135deg,rgba(107,63,160,.4),rgba(50,25,90,.6)); border:1px solid var(--purple-light); border-radius:10px; color:var(--text); font-family:'Cinzel Decorative',serif; font-size:.95rem; letter-spacing:.15em; cursor:pointer; transition:all .3s; box-shadow:0 4px 20px rgba(107,63,160,.2); margin-bottom:16px; }
+  .draw-btn:hover { border-color:var(--gold); color:var(--gold-light); box-shadow:0 4px 30px rgba(201,168,76,.2); transform:translateY(-1px); }
+  .draw-btn:active { transform:translateY(0); }
+  .draw-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+
+  .loading { text-align:center; padding:36px; display:none; }
+  .loading-orb { width:46px; height:46px; border:2px solid var(--gold-dim); border-top-color:var(--gold); border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 14px; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  #cards-area { display:none; }
+  .cards-grid { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  .card-wrapper { opacity:0; transform:translateY(28px); transition:all .55s ease; text-align:center; cursor:pointer; }
+  .card-wrapper.visible { opacity:1; transform:translateY(0); }
+  .card-wrapper.selected .card-frame { border-color:var(--gold); box-shadow:0 0 28px rgba(201,168,76,.4); }
+  .card-frame { width:120px; height:210px; border:2px solid var(--gold-dim); border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:var(--card-bg); margin:0 auto 8px; transition:all .3s; position:relative; box-shadow:0 4px 18px var(--shadow); }
+  .card-frame:hover { border-color:var(--gold); box-shadow:0 0 18px rgba(201,168,76,.22); }
+  .card-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+  .card-frame.reversed img { transform:rotate(180deg); }
+  .card-badge { position:absolute; top:5px; right:5px; background:rgba(13,10,20,.85); border:1px solid var(--gold-dim); border-radius:4px; padding:2px 5px; font-size:.58rem; color:var(--gold); font-family:'Cinzel Decorative',serif; }
+  .card-pos-num { position:absolute; bottom:5px; left:5px; background:rgba(13,10,20,.75); border:1px solid var(--gold-dim); border-radius:4px; padding:1px 6px; font-size:.58rem; color:var(--text-dim); font-family:'Cinzel Decorative',serif; }
+  .card-name-label { font-size:.82rem; color:var(--gold-light); font-style:italic; margin-bottom:2px; }
+  .card-pos-label { font-size:.68rem; color:var(--text-dim); }
+  .nav-hint { text-align:center; font-size:.83rem; color:var(--text-dim); font-style:italic; margin-bottom:20px; }
+
+  .verdict-banner { border-radius:10px; padding:20px 24px; margin-bottom:14px; display:flex; align-items:center; gap:16px; animation:fadeIn .5s ease; }
+  .verdict-banner.timing-now    { background:linear-gradient(135deg,rgba(76,175,130,.18),rgba(76,175,130,.06)); border:1px solid rgba(76,175,130,.5); }
+  .verdict-banner.timing-soon   { background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(201,168,76,.05)); border:1px solid rgba(201,168,76,.4); }
+  .verdict-banner.timing-wait   { background:linear-gradient(135deg,rgba(232,160,48,.15),rgba(232,160,48,.05)); border:1px solid rgba(232,160,48,.35); }
+  .verdict-banner.timing-later  { background:linear-gradient(135deg,rgba(107,63,160,.18),rgba(107,63,160,.06)); border:1px solid rgba(107,63,160,.4); }
+  .verdict-banner.timing-skip   { background:linear-gradient(135deg,rgba(200,80,80,.12),rgba(200,80,80,.04)); border:1px solid rgba(200,80,80,.35); }
+  .verdict-icon { font-size:2.4rem; flex-shrink:0; line-height:1; }
+  .verdict-body {}
+  .verdict-label { font-family:'Cinzel Decorative',serif; font-size:.65rem; letter-spacing:.25em; opacity:.7; margin-bottom:4px; }
+  .verdict-text { font-size:1.3rem; font-weight:600; color:var(--gold-light); line-height:1.3; }
+  .verdict-sub { font-size:.85rem; color:var(--text-dim); font-style:italic; margin-top:3px; }
+
+  .reading-panel { background:linear-gradient(135deg,rgba(26,21,40,.95),rgba(19,15,30,.98)); border:1px solid var(--border); border-radius:12px; padding:26px 28px; margin-bottom:14px; box-shadow:0 4px 24px var(--shadow); }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .reading-animate { animation:fadeIn .55s ease; }
+  .reading-section-title { font-family:'Cinzel Decorative',serif; font-size:.62rem; color:var(--gold); letter-spacing:.3em; opacity:.75; margin-bottom:10px; }
+  .reading-text { font-size:1.05rem; line-height:2; color:var(--text); font-weight:300; white-space:pre-wrap; }
+  .reading-card-title { font-family:'Cinzel Decorative',serif; font-size:1.05rem; color:var(--gold-light); text-align:center; margin-bottom:5px; }
+  .reading-position { text-align:center; font-style:italic; color:var(--text-dim); font-size:.88rem; margin-bottom:16px; }
+  .reading-keyword { display:inline-block; padding:3px 10px; border:1px solid var(--gold-dim); border-radius:20px; font-size:.76rem; color:var(--gold); margin:3px; }
+  .divider { border:none; border-top:1px solid var(--border); margin:18px 0; }
+
+  .streaming-cursor { display:inline-block; width:2px; height:1em; background:var(--gold); margin-left:2px; animation:blink .7s step-end infinite; vertical-align:text-bottom; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  #card-detail { display:none; margin-top:0; }
+
+  .reset-btn { display:none; margin:18px auto 0; padding:11px 30px; background:transparent; border:1px solid var(--gold-dim); border-radius:6px; color:var(--text-dim); font-family:'Cormorant Garamond',serif; font-size:.93rem; cursor:pointer; letter-spacing:.1em; transition:all .25s; font-style:italic; }
+  .reset-btn:hover { border-color:var(--gold); color:var(--gold-light); }
+
+  .offline-badge { display:inline-block; padding:3px 10px; background:rgba(76,175,130,.12); border:1px solid rgba(76,175,130,.35); border-radius:20px; font-size:.72rem; color:var(--green); margin-top:6px; letter-spacing:.05em; }
+
+  @media(max-width:560px){
+    .panel{padding:18px 16px;}
+    .card-frame{width:95px;height:166px;}
+    .cards-grid{gap:10px;}
+    .reading-panel{padding:18px 16px;}
+    .count-buttons{gap:8px;}
+  }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="container">
+
+  <header>
+    <div class="header-ornament">✦ ✦ ✦</div>
+    <h1>時期占い</h1>
+    <p class="subtitle">タロットが示す、動くべきタイミング</p>
+    <div class="offline-badge">⚡ オフライン対応</div>
+  </header>
+
+  <!-- 何について -->
+  <div class="panel">
+    <div class="panel-title">✦ 何について占いますか？</div>
+    <div class="input-wrap">
+      <input type="text" id="item-input" class="item-input"
+        placeholder="例：転職のタイミング、告白、新しいことを始める時期…"
+        maxlength="80">
+    </div>
+    <p class="input-hint">
+      時期やタイミングを知りたいことを入力してください。空欄でも占えます。<br>
+      <strong>見本：</strong>「転職活動を始める時期」「引越しのタイミング」「副業を始める」「資格試験に挑戦」「告白するべきか」
+    </p>
+    <div class="example-chips" id="example-chips">
+      <span class="example-chip" data-val="転職・キャリアチェンジ">💼 転職</span>
+      <span class="example-chip" data-val="新しいことを始める">🌱 新しい挑戦</span>
+      <span class="example-chip" data-val="引越し・住まいの変化">🏠 引越し</span>
+      <span class="example-chip" data-val="人間関係の変化・告白">💌 恋愛・告白</span>
+      <span class="example-chip" data-val="独立・起業の準備">🚀 独立・起業</span>
+      <span class="example-chip" data-val="学び直し・資格取得">📚 学び・資格</span>
+    </div>
+  </div>
+
+  <!-- 枚数 -->
+  <div class="panel">
+    <div class="panel-title">✦ 引く枚数</div>
+    <div class="count-buttons">
+      <button class="count-btn active" data-count="3">
+        <span class="count-num">3</span>
+        <span class="count-desc">現状・時期の流れ<br>・アドバイス</span>
+      </button>
+      <button class="count-btn" data-count="5">
+        <span class="count-num">5</span>
+        <span class="count-desc">5枚でより詳細に<br>読み解く</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- オプション -->
+  <div class="panel">
+    <div class="toggle-row" style="margin-bottom:12px">
+      <span class="toggle-label">逆位置を含める</span>
+      <label class="toggle">
+        <input type="checkbox" id="reversed-toggle">
+        <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">小アルカナも含める（78枚）</span>
+      <label class="toggle">
+        <input type="checkbox" id="minor-toggle">
+        <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      </label>
+    </div>
+  </div>
+
+  <button class="draw-btn" id="draw-btn">✦ &nbsp; カードを引いてタイミングを占う &nbsp; ✦</button>
+
+  <div class="loading" id="loading">
+    <div class="loading-orb"></div>
+    <p style="color:var(--text-dim);font-style:italic;">カードを読み解いています…</p>
+  </div>
+
+  <!-- 結果エリア -->
+  <div id="cards-area">
+    <div id="verdict-area"></div>
+    <div class="cards-grid" id="cards-grid"></div>
+    <p class="nav-hint">カードをタップして個別解説を見る</p>
+
+    <div class="reading-panel reading-animate" id="ai-panel" style="display:none;">
+      <div class="reading-section-title" id="ai-panel-title">✦ タロットからのメッセージ</div>
+      <div id="ai-content"></div>
+    </div>
+
+    <div id="card-detail">
+      <div class="reading-panel reading-animate" id="card-detail-panel"></div>
+    </div>
+
+    <button class="reset-btn" id="reset-btn">もう一度占う</button>
+  </div>
+
+</div>
+
+<script>
+// ========== タロットデータ ==========
+const TAROT_DATA = {
+  "major_0":{ name:"愚者", en:"The Fool", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/RWS_Tarot_00_Fool.jpg/180px-RWS_Tarot_00_Fool.jpg", keywords:["新しい始まり","自由","冒険","可能性"], upright:"新しい出発のエネルギーが満ちています。直感を信じて、軽やかに踏み出すことで思いがけない豊かさが待っています。", reversed:"準備不足や衝動的な行動への警告。一歩立ち止まり、冷静に見直す必要があります。", timingScore:8, timingUpright:"今は新しいことを始める絶好のタイミング。未知への一歩が大きな流れを生みます。", timingReversed:"まだ準備が足りていないようです。もう少し情報を集め、地盤を固めてから動きましょう。" },
+  "major_1":{ name:"魔術師", en:"The Magician", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/RWS_Tarot_01_Magician.jpg/180px-RWS_Tarot_01_Magician.jpg", keywords:["意志力","創造","技術","行動力"], upright:"目標を実現するための力がすべて揃っています。今こそ行動に移す最良のタイミングです。", reversed:"力を正しく活かせていない状態。焦りや自己欺瞞に注意が必要です。", timingScore:9, timingUpright:"あなたの手元にはすべてのリソースが揃っています。今動かなければ、この好機は過ぎ去るかもしれません。", timingReversed:"手段は揃っているのに、どこかで力の使い方を誤っています。方向性を見直してから再始動を。" },
+  "major_2":{ name:"女教皇", en:"The High Priestess", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/RWS_Tarot_02_High_Priestess.jpg/180px-RWS_Tarot_02_High_Priestess.jpg", keywords:["直感","神秘","内省","知恵"], upright:"表面には見えない深い真実があります。静かに直感に耳を傾け、焦らず答えを待ちましょう。", reversed:"直感を無視しているサイン。内なる声に従うことが大切です。", timingScore:3, timingUpright:"今は動くよりも待つ時期。内なる声に耳を傾け、答えが自然に浮かび上がるのを待ちましょう。", timingReversed:"直感を無視して焦っていませんか。静けさの中にこそ、正しいタイミングのヒントがあります。" },
+  "major_3":{ name:"女帝", en:"The Empress", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/RWS_Tarot_03_Empress.jpg/180px-RWS_Tarot_03_Empress.jpg", keywords:["豊かさ","創造","繁栄","母性"], upright:"豊かさと繁栄のエネルギーが満ちています。感覚を大切にした選択が実を結ぶ時期です。", reversed:"創造力の停滞や執着への警告。自分自身を大切にすることを忘れないで。", timingScore:7, timingUpright:"豊かなエネルギーがあなたを包んでいます。心地よいと感じる方向へ進めば、実りの時が近づきます。", timingReversed:"自分を消耗させていませんか。まず自分を満たすことが、良いタイミングを引き寄せます。" },
+  "major_4":{ name:"皇帝", en:"The Emperor", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/RWS_Tarot_04_Emperor.jpg/180px-RWS_Tarot_04_Emperor.jpg", keywords:["権威","安定","構造","責任"], upright:"確固とした判断力と安定感があります。論理的に検討し、着実に進む時です。", reversed:"柔軟さの欠如や支配への欲求。もう少し視野を広げる必要があります。", timingScore:6, timingUpright:"計画と構造を固めてから動くのが吉。準備が整ったと論理的に判断できたなら、その時が動き時です。", timingReversed:"コントロールしたい気持ちが強すぎて、自然な流れを見失っています。少し力を緩めて。" },
+  "major_5":{ name:"法王", en:"The Hierophant", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/RWS_Tarot_05_Hierophant.jpg/180px-RWS_Tarot_05_Hierophant.jpg", keywords:["伝統","教え","信仰","制度"], upright:"確立された知識や評判に従うことが吉。実績のある選択肢を選ぶ時期です。", reversed:"従来の方法への疑問。自分自身の価値観に従って判断する必要があります。", timingScore:5, timingUpright:"信頼できる人やメンターの助言を聞いてから動くと良い時期。先人の知恵に耳を傾けて。", timingReversed:"周囲の常識や「こうすべき」に縛られず、自分の感覚を信じるタイミングが来ています。" },
+  "major_6":{ name:"恋人", en:"The Lovers", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/TheLovers.jpg/180px-TheLovers.jpg", keywords:["愛","選択","調和","価値観"], upright:"大切な選択の時。心の声に従い、本当に価値あるものを選ぶことが求められています。", reversed:"価値観の対立や優柔不断。本当の望みを明確にして決断する勇気を。", timingScore:7, timingUpright:"心が「これだ」と感じるなら、今が決断の時。自分の価値観に正直な選択が最良の道を開きます。", timingReversed:"心が揺れている時は、まだ動くべきではありません。本当に望むものが明確になるまで待って。" },
+  "major_7":{ name:"戦車", en:"The Chariot", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/RWS_Tarot_07_Chariot.jpg/180px-RWS_Tarot_07_Chariot.jpg", keywords:["意志","勝利","前進","決断"], upright:"強い意志で目標に向かって前進する力があります。タイミングは今！勝利が待っています。", reversed:"衝動的な行動や方向性の喪失。本当に進むべき先を見定めてから動きましょう。", timingScore:9, timingUpright:"迷わず前に進む時です。強い意志と行動力で突き進めば、望んだ結果がついてきます。", timingReversed:"闇雲に突っ走ると衝突します。方向を確かめてから、改めてアクセルを踏みましょう。" },
+  "major_8":{ name:"力", en:"Strength", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/RWS_Tarot_08_Strength.jpg/180px-RWS_Tarot_08_Strength.jpg", keywords:["強さ","勇気","忍耐","内なる力"], upright:"しなやかな強さで困難を乗り越える力があります。焦らず、自分のペースで進みましょう。", reversed:"自信の喪失や感情のコントロールの難しさ。自分を信じて一歩ずつ進むことが大切。", timingScore:6, timingUpright:"すぐに結果が出なくても、着実に進み続けることが大切な時期。しなやかさが武器になります。", timingReversed:"不安に負けそうな時は、焦って動くより自分を立て直すことが先です。" },
+  "major_9":{ name:"隠者", en:"The Hermit", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/RWS_Tarot_09_Hermit.jpg/180px-RWS_Tarot_09_Hermit.jpg", keywords:["内省","孤独","智慧","探求"], upright:"今は立ち止まって内側と向き合う時。焦らず、静かな省察の中に答えが見つかります。", reversed:"孤立への警告。信頼できる人に相談したり、もっと情報を集める必要があります。", timingScore:2, timingUpright:"今は充電期間。自分自身を深く見つめる時間を経て、自然と動くべき時が見えてきます。", timingReversed:"一人で考えすぎています。誰かに話すことで、動くべきタイミングが見えてくるかもしれません。" },
+  "major_10":{ name:"運命の輪", en:"Wheel of Fortune", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/RWS_Tarot_10_Wheel_of_Fortune.jpg/180px-RWS_Tarot_10_Wheel_of_Fortune.jpg", keywords:["運命","変化","好機","転換点"], upright:"大きな変化のチャンスが訪れています。タイミングの波に乗ることで、豊かな展開が開けます。", reversed:"悪い流れに注意。今は急がず、流れが変わるのを待つ時かもしれません。", timingScore:8, timingUpright:"運命の歯車が回り始めています。この波に乗り遅れないよう、チャンスを掴む準備を。", timingReversed:"今は流れが向いていません。無理に動かず、潮目が変わるのを待つ知恵が必要です。" },
+  "major_11":{ name:"正義", en:"Justice", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/RWS_Tarot_11_Justice.jpg/180px-RWS_Tarot_11_Justice.jpg", keywords:["公正","真実","バランス","責任"], upright:"公正な判断と誠実さが大切。自分の行動に責任を持って選択することで良い結果が得られます。", reversed:"不誠実や不公正への警告。今一度、選択を見直す必要があります。", timingScore:5, timingUpright:"冷静で公正な判断ができる今こそ、重要な決定をするのに適した時。感情ではなく理性で。", timingReversed:"何かがバランスを欠いています。公平な目で全体を見直してから動きましょう。" },
+  "major_12":{ name:"吊るされた男", en:"The Hanged Man", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/RWS_Tarot_12_Hanged_Man.jpg/180px-RWS_Tarot_12_Hanged_Man.jpg", keywords:["犠牲","待機","新視点","手放し"], upright:"今は待つ時。焦らず、異なる視点で物事を眺めることで重要な気づきが得られます。", reversed:"不必要な犠牲への警告。何に縛られているかを見極め、解放することが大切。", timingScore:1, timingUpright:"今はあえて動かないことが最善。視点を変えて待つことで、より良い道が開けます。", timingReversed:"待つべき時に焦って動こうとしています。手放すべきものを手放してから、次のステップへ。" },
+  "major_13":{ name:"死神", en:"Death", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/RWS_Tarot_13_Death.jpg/180px-RWS_Tarot_13_Death.jpg", keywords:["変容","終焉","再生","新たな始まり"], upright:"古いものが終わり、新しいものが生まれる転換点。変化を受け入れることで新たな扉が開きます。", reversed:"変化への抵抗。手放すことを恐れずに、次のステージへ進む勇気を持ちましょう。", timingScore:6, timingUpright:"古い何かを手放す覚悟ができたなら、それが動き出しの合図。終わりは新たな始まりです。", timingReversed:"手放せないものが前進を妨げています。何を終わらせるべきか、向き合うところから始めて。" },
+  "major_14":{ name:"節制", en:"Temperance", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/RWS_Tarot_14_Temperance.jpg/180px-RWS_Tarot_14_Temperance.jpg", keywords:["調和","バランス","忍耐","中庸"], upright:"バランスと調和を大切に。焦らず、穏やかに物事を進めることで確かな豊かさが訪れます。", reversed:"不均衡や極端さへの警告。中庸を意識して、もう少し慎重に進みましょう。", timingScore:4, timingUpright:"急がば回れの精神で。少しずつ、バランスを取りながら進むのが今の正解です。", timingReversed:"極端に走っていませんか。一度立ち止まり、全体のバランスを見直す時です。" },
+  "major_15":{ name:"悪魔", en:"The Devil", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/RWS_Tarot_15_Devil.jpg/180px-RWS_Tarot_15_Devil.jpg", keywords:["束縛","執着","誘惑","物質主義"], upright:"欲求や執着に注意。本当に必要なものかを冷静に見極める必要があります。", reversed:"束縛からの解放の始まり。執着を手放すことで、より良い選択ができるようになります。", timingScore:2, timingUpright:"欲望や焦りに突き動かされていませんか。冷静になれるまで、行動は控えたほうが賢明です。", timingReversed:"束縛から解放され始めています。心が自由になった時が、本当の動き時です。" },
+  "major_16":{ name:"塔", en:"The Tower", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/RWS_Tarot_16_Tower.jpg/180px-RWS_Tarot_16_Tower.jpg", keywords:["崩壊","衝撃","覚醒","再構築"], upright:"突然の変化のサイン。今は急ぎすぎず、安定を確認してから動くことをお勧めします。", reversed:"激しい変化の回避。今は動かず様子を見ることで、より安全な選択ができます。", timingScore:1, timingUpright:"予想外の展開が起きやすい時期。今は守りを固め、嵐が過ぎるのを待ちましょう。", timingReversed:"大きな崩壊は避けられそうですが、油断は禁物。しっかり足元を固めてから動いて。" },
+  "major_17":{ name:"星", en:"The Star", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/RWS_Tarot_17_Star.jpg/180px-RWS_Tarot_17_Star.jpg", keywords:["希望","癒し","インスピレーション","信頼"], upright:"希望の光が差し込んでいます。夢と可能性が広がり、前向きな選択を後押しする星のエネルギー。", reversed:"希望を失いかけているサイン。焦らず、状況が好転するのを待ちましょう。", timingScore:7, timingUpright:"希望が道を照らしています。ビジョンを信じて、少しずつでも前に進む時です。", timingReversed:"見通しが暗く感じるなら、今は回復に専念する時。光はまた必ず差し込みます。" },
+  "major_18":{ name:"月", en:"The Moon", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/RWS_Tarot_18_Moon.jpg/180px-RWS_Tarot_18_Moon.jpg", keywords:["幻想","不安","神秘","潜在意識"], upright:"物事が不明瞭な時期。直感を頼りにしながら、慎重に一歩一歩進むことが大切です。", reversed:"混乱が晴れてきた兆し。徐々に真実が明らかになり、判断しやすくなってきます。", timingScore:2, timingUpright:"霧の中にいるような時期。今は大きな決断を避け、視界が晴れるのを待ちましょう。", timingReversed:"少しずつ霧が晴れてきています。全貌が見えたと感じたら、その時が動き時です。" },
+  "major_19":{ name:"太陽", en:"The Sun", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/RWS_Tarot_19_Sun.jpg/180px-RWS_Tarot_19_Sun.jpg", keywords:["喜び","成功","活力","幸福"], upright:"明るく輝かしいエネルギー！物事は順調に進み、喜びと成功が待っています。今がベストタイミング！", reversed:"喜びが陰に隠れていますが、太陽は常に輝いています。少し視点を変えてみて。", timingScore:10, timingUpright:"これ以上ないほど良いタイミングです。太陽が全力であなたを照らしています。迷わず進んで！", timingReversed:"本来の明るさが少し翳っています。自分らしさを取り戻してから動くと、より良い結果に。" },
+  "major_20":{ name:"審判", en:"Judgement", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/RWS_Tarot_20_Judgement.jpg/180px-RWS_Tarot_20_Judgement.jpg", keywords:["覚醒","解放","評価","使命"], upright:"重要な決断の時。過去を振り返りながら、より高い視点で判断することで正しい選択ができます。", reversed:"後悔や自己批判が判断を曇らせています。過去より前を向くことが大切。", timingScore:7, timingUpright:"目覚めの時が来ています。過去の経験を糧に、新しいステージへ踏み出す準備は整いました。", timingReversed:"過去の後悔に囚われて前に進めない状態。自分を許すことが、次の一歩への鍵です。" },
+  "major_21":{ name:"世界", en:"The World", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/RWS_Tarot_21_World.jpg/180px-RWS_Tarot_21_World.jpg", keywords:["完成","達成","統合","成就"], upright:"サイクルの完結と真の達成。努力が実を結ぶ最良のタイミング。思い切って進みましょう！", reversed:"完成が遠のいているか、急ぎすぎのサイン。最後の仕上げを丁寧に。", timingScore:9, timingUpright:"すべてが整い、完成へ向かう最高のタイミング。自信を持って次の世界へ飛び込みましょう。", timingReversed:"もう少しで完成なのに、最後の詰めが甘くなっています。焦らず丁寧に仕上げてから動いて。" },
+  // 小アルカナ
+  "wands_ace":{ name:"ワンドのエース", en:"Ace of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Wands01.jpg/180px-Wands01.jpg", keywords:["創造の火花","熱意","新しいスタート"], upright:"新しい情熱とエネルギーの始まり。行動を起こすのに最適な時期です。", reversed:"アイデアはあるが行動に移せない状態。もう少し準備を整えてから動きましょう。", timingScore:9, timingUpright:"情熱の炎が灯った今が始め時。勢いに乗って動きましょう。", timingReversed:"やりたい気持ちはあるのに、一歩が踏み出せない。何がブレーキになっているか見つめて。" },
+  "wands_2":{ name:"ワンドの2", en:"Two of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Wands02.jpg/180px-Wands02.jpg", keywords:["計画","展望","決断"], upright:"広大な可能性を前に計画中。具体的なビジョンを持って前進する時です。", reversed:"決断を避けている状態。安全地帯に留まることで機会を逃すかもしれません。", timingScore:6, timingUpright:"計画を練る段階。ビジョンが固まったら、それが行動のサインです。", timingReversed:"計画ばかりで動けていません。完璧を待たず、まず小さな一歩を。" },
+  "wands_3":{ name:"ワンドの3", en:"Three of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Wands03.jpg/180px-Wands03.jpg", keywords:["展開","前進","視野"], upright:"努力が実り始め、次の展開へ向けて準備が整っています。タイミングは近づいています。", reversed:"期待していた成果が遅れている。計画の見直しが必要かもしれません。", timingScore:7, timingUpright:"種まきの成果が見え始めています。次の展開へ踏み出す準備はOK。", timingReversed:"期待ほど進んでいないなら、計画の軌道修正を検討して。" },
+  "wands_4":{ name:"ワンドの4", en:"Four of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Wands04.jpg/180px-Wands04.jpg", keywords:["祝祭","調和","安定"], upright:"達成を祝う時期。安定した状況の中で、安心して選択できるタイミングです。", reversed:"不調和や祝えない状況。もう少し環境が整うのを待ちましょう。", timingScore:7, timingUpright:"安定した土台ができています。安心して次のステップへ進めるタイミング。", timingReversed:"まだ足場が不安定。環境を整えることが先決です。" },
+  "wands_5":{ name:"ワンドの5", en:"Five of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Wands05.jpg/180px-Wands05.jpg", keywords:["競争","葛藤","混乱"], upright:"競争や混乱の時期。じっくり比較検討し、情報を整理してから決断しましょう。", reversed:"競争が収まりつつあります。状況が落ち着いてから動くと良いでしょう。", timingScore:3, timingUpright:"周囲がざわついている時は、巻き込まれずに静観するのが賢明。", timingReversed:"混乱が収まり始めています。落ち着いたら動き出しましょう。" },
+  "wands_6":{ name:"ワンドの6", en:"Six of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Wands06.jpg/180px-Wands06.jpg", keywords:["勝利","認知","成功"], upright:"努力が認められ、成功のタイミング。自信を持って進みましょう。", reversed:"慢心や承認欲求への執着に注意。内なる確信を大切に。", timingScore:8, timingUpright:"成功の波が来ています。自信を持って堂々と前へ進むタイミング。", timingReversed:"外からの評価を気にしすぎていませんか。自分の軸で判断して。" },
+  "wands_7":{ name:"ワンドの7", en:"Seven of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Wands07.jpg/180px-Wands07.jpg", keywords:["防衛","信念","立場"], upright:"挑戦があっても信念を持って進む時。あなたの選択を信じましょう。", reversed:"プレッシャーに押されている状態。自分の価値を見失わないで。", timingScore:5, timingUpright:"逆風があっても、信念を持って立ち向かうべき時期。", timingReversed:"プレッシャーが強すぎるなら、一度退いて体勢を立て直すのも戦略です。" },
+  "wands_8":{ name:"ワンドの8", en:"Eight of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Wands08.jpg/180px-Wands08.jpg", keywords:["スピード","動き","機会"], upright:"物事が急速に動き出す時期。素早い行動が吉です。", reversed:"スピードが速すぎて混乱気味。ペースを整えて確認しながら進みましょう。", timingScore:9, timingUpright:"物事が一気に動く時期。チャンスが来たら即行動！スピード感が大事です。", timingReversed:"急ぎすぎて大事なことを見落としていませんか。少しペースを落として。" },
+  "wands_9":{ name:"ワンドの9", en:"Nine of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Wands09.jpg/180px-Wands09.jpg", keywords:["忍耐","回復力","最後の踏ん張り"], upright:"もう少しで目標に到達します。最後の力を振り絞って進みましょう。", reversed:"過度な警戒心が前進を妨げています。防衛を少し緩めてみて。", timingScore:5, timingUpright:"ゴールは近い。もうひと踏ん張りの時期です。", timingReversed:"疲れが溜まっているなら、休息も大事な戦略。回復してから最後の一歩を。" },
+  "wands_10":{ name:"ワンドの10", en:"Ten of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Wands10.jpg/180px-Wands10.jpg", keywords:["重荷","過負荷","完成"], upright:"多くを背負っている状態。目標は近いですが、助けを借りることも知恵です。", reversed:"重荷を手放す時。今は無理せず休むことで次の力が生まれます。", timingScore:3, timingUpright:"今抱えているものが多すぎます。荷を下ろしてから新しいことに取り組んで。", timingReversed:"重荷を手放し始めている良い兆し。身軽になってから動きましょう。" },
+  "wands_page":{ name:"ワンドのペイジ", en:"Page of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Wands11.jpg/180px-Wands11.jpg", keywords:["熱意","探求","新鮮さ"], upright:"新しいことへの好奇心と熱意が高まっています。小さな一歩を踏み出して。", reversed:"衝動的な行動への注意。もう少し計画を練ってから動きましょう。", timingScore:7, timingUpright:"ワクワクする気持ちが動き出しのサイン。まずは小さく始めてみて。", timingReversed:"熱意はあるけれど、もう少し下調べしてからの方が確実。" },
+  "wands_knight":{ name:"ワンドのナイト", en:"Knight of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Wands12.jpg/180px-Wands12.jpg", keywords:["冒険","行動力","カリスマ"], upright:"情熱的なエネルギーで素早く行動する時。目標に向かって果敢に進みましょう。", reversed:"衝動的すぎる状態。一呼吸置いて方向性を確認してから。", timingScore:8, timingUpright:"情熱のままに突き進む時。勢いがある今を逃さないで。", timingReversed:"熱くなりすぎて周りが見えていないかも。冷静になってから再判断を。" },
+  "wands_queen":{ name:"ワンドのクイーン", en:"Queen of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Wands13.jpg/180px-Wands13.jpg", keywords:["自信","独立","情熱"], upright:"自信と魅力が輝いています。直感的な判断を信じて動く時です。", reversed:"内なる不安から防衛的になっていませんか？自分を信じて。", timingScore:7, timingUpright:"自分を信じる力が湧いてきたなら、今がチャンス。堂々と進んで。", timingReversed:"不安が先に立つなら、自信を取り戻すことが先。焦る必要はありません。" },
+  "wands_king":{ name:"ワンドのキング", en:"King of Wands", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Wands14.jpg/180px-Wands14.jpg", keywords:["ビジョン","リーダーシップ","責任"], upright:"大きなビジョンと責任感で進む時。長期的な視点での判断が吉です。", reversed:"傲慢さへの警告。周囲の声にも耳を傾けることが大切。", timingScore:7, timingUpright:"大きな絵を描いて動く時期。長期的な視点でのタイミング判断が正解です。", timingReversed:"独りよがりになっていないか確認を。周囲との調和も大切に。" },
+  "cups_ace":{ name:"カップのエース", en:"Ace of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Cups01.jpg/180px-Cups01.jpg", keywords:["愛の始まり","感情","直感"], upright:"感情的な満足と新しい扉が開かれます。心が動くものを選ぶ時期です。", reversed:"感情の抑圧や愛を受け取ることへの恐れ。心を開いてみて。", timingScore:7, timingUpright:"心が満たされるような新しい始まりの予感。感情に正直に動いて。", timingReversed:"心を閉ざしていては好機を逃します。素直な気持ちを受け入れて。" },
+  "cups_2":{ name:"カップの2", en:"Two of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Cups02.jpg/180px-Cups02.jpg", keywords:["パートナーシップ","調和","繋がり"], upright:"調和と相互理解の時期。信頼できる関係の中での選択が実を結びます。", reversed:"関係のバランスの崩れに注意。よく話し合って進めましょう。", timingScore:7, timingUpright:"パートナーや仲間との協力が鍵。一緒に動ける時がベストタイミング。", timingReversed:"関係性に歪みがある時は、まずそれを修復してから前に進んで。" },
+  "cups_3":{ name:"カップの3", en:"Three of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Cups03.jpg/180px-Cups03.jpg", keywords:["祝祭","友情","喜び"], upright:"喜びを分かち合える時期。共に祝う気持ちで前向きに進みましょう。", reversed:"過剰な楽しみや孤立に注意。バランスを大切に。", timingScore:7, timingUpright:"周囲も応援してくれる良い雰囲気。喜びを共有できる今が動き時。", timingReversed:"楽しさに流されず、冷静な判断も忘れないで。" },
+  "cups_4":{ name:"カップの4", en:"Four of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Cups04.jpg/180px-Cups04.jpg", keywords:["内省","不満","機会の見落とし"], upright:"目の前の豊かさに気づいていないかも。視野を広げて、差し出された機会に目を向けて。", reversed:"無気力からの脱却の時。新しい視点で世界を見ることで選択肢が見えてきます。", timingScore:3, timingUpright:"退屈や不満を感じているなら、それは変化のサイン。でもまずは足元を見直して。", timingReversed:"無気力から抜け出し始めています。新しい目で見れば、動くべきタイミングが分かるはず。" },
+  "cups_5":{ name:"カップの5", en:"Five of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Cups05.jpg/180px-Cups05.jpg", keywords:["喪失","後悔","悲哀"], upright:"後悔に焦点を当てすぎています。残っているものに目を向けて前向きに。", reversed:"悲しみから立ち直りつつあります。前を向く準備が整ってきました。", timingScore:2, timingUpright:"喪失感の中では正しい判断ができません。心が落ち着くまで待ちましょう。", timingReversed:"回復の兆しが見えています。前を向けるようになったら、少しずつ動き始めて。" },
+  "cups_6":{ name:"カップの6", en:"Six of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Cups06.jpg/180px-Cups06.jpg", keywords:["懐かしさ","純粋さ","贈り物"], upright:"純粋な気持ちで選ぶ時。過去の経験を活かして、シンプルな喜びを大切に。", reversed:"過去への固執が現在を見えなくしています。今この瞬間に目を向けて。", timingScore:5, timingUpright:"純粋な動機で動けるなら今が良い時期。初心に立ち返って判断を。", timingReversed:"過去にこだわりすぎています。「今」を基準にタイミングを考えて。" },
+  "cups_7":{ name:"カップの7", en:"Seven of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Cups07.jpg/180px-Cups07.jpg", keywords:["幻想","願望","選択"], upright:"多くの選択肢があります。現実と幻想を見極め、本当に必要なものを選びましょう。", reversed:"混乱から抜け出し、現実的な選択ができるようになってきています。", timingScore:3, timingUpright:"選択肢が多すぎて迷っている時は、まだ動くべきではありません。本当の望みを見極めて。", timingReversed:"迷いが晴れてきました。焦点が定まったなら、そこに向かって動く時です。" },
+  "cups_8":{ name:"カップの8", en:"Eight of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Cups08.jpg/180px-Cups08.jpg", keywords:["撤退","探求","手放し"], upright:"今あるものを手放し、より深い意味を求める転換点。本当に必要なものを問い直して。", reversed:"引き留めているものから離れられない状態。何を本当に求めているか見つめ直して。", timingScore:4, timingUpright:"離れるべきものから離れる決断の時。手放すことが新しい始まりになります。", timingReversed:"離れたいのに離れられない。その執着を解いてからが本当のスタートです。" },
+  "cups_9":{ name:"カップの9", en:"Nine of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Cups09.jpg/180px-Cups09.jpg", keywords:["満足","願望成就","幸福"], upright:"願いが叶う吉兆！深い満足感と幸福が訪れます。自信を持って進みましょう。", reversed:"外見上の満足の裏に空虚さが。本当に求めているものを見つめ直して。", timingScore:9, timingUpright:"願いが叶うサインが出ています。今こそ動く時！素晴らしい結果が待っています。", timingReversed:"表面的な成功に惑わされないで。本当の満足が何か分かったら動きましょう。" },
+  "cups_10":{ name:"カップの10", en:"Ten of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Cups10.jpg/180px-Cups10.jpg", keywords:["幸福","調和","永続する喜び"], upright:"長期的な幸福と調和が実現します。大切な人と共に喜べる選択を。", reversed:"表面的な幸福の裏の問題に注意。本当に大切なものを見つめ直して。", timingScore:8, timingUpright:"幸せな未来へ向かう流れが整っています。心から望む方向へ、安心して進んで。", timingReversed:"理想と現実のギャップを認識して。本当の幸せは何か、向き合ってから動いて。" },
+  "cups_page":{ name:"カップのペイジ", en:"Page of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Cups11.jpg/180px-Cups11.jpg", keywords:["感受性","夢想","直感"], upright:"感受性豊かな直感からのメッセージ。夢やインスピレーションに耳を傾けて。", reversed:"感情的な未熟さや空想への逃避に注意。地に足をつけた判断を。", timingScore:5, timingUpright:"直感的なひらめきを大切に。でも現実的な裏付けも確認してから動いて。", timingReversed:"空想と現実を混同していませんか。地に足をつけて考え直して。" },
+  "cups_knight":{ name:"カップのナイト", en:"Knight of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Cups12.jpg/180px-Cups12.jpg", keywords:["ロマンス","理想主義","感情"], upright:"理想を追い求めるエネルギーが高まっています。夢と現実のバランスを保って。", reversed:"感情的な不安定さへの注意。現実的な視点も忘れないで。", timingScore:6, timingUpright:"理想に向かって動く情熱がある今、一歩踏み出す価値はあります。", timingReversed:"感情に振り回されている時は、冷静になるまで大きな決断は避けて。" },
+  "cups_queen":{ name:"カップのクイーン", en:"Queen of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Cups13.jpg/180px-Cups13.jpg", keywords:["共感","直感","思いやり"], upright:"深い共感力と直感で判断する時。感情の知性を活かした選択を。", reversed:"感情に溺れることへの注意。自己ケアのバランスも大切に。", timingScore:6, timingUpright:"直感が研ぎ澄まされています。心の声に従う判断が今は正解。", timingReversed:"他人に感情を使いすぎています。自分を大切にしてから判断を。" },
+  "cups_king":{ name:"カップのキング", en:"King of Cups", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Cups14.jpg/180px-Cups14.jpg", keywords:["感情的成熟","知恵","外交的"], upright:"感情と理性をバランスさせた成熟した判断力があります。冷静に、でも温かく選択を。", reversed:"感情の操作や抑圧に注意。オープンな心で向き合って。", timingScore:6, timingUpright:"感情と理性のバランスが取れている今、成熟した判断ができるタイミング。", timingReversed:"感情を抑え込みすぎていませんか。心と頭の両方に聞いてから決断を。" },
+  "swords_ace":{ name:"ソードのエース", en:"Ace of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Swords01.jpg/180px-Swords01.jpg", keywords:["真実","明晰さ","突破口"], upright:"真実と明晰な思考の力。鋭い知性で本質を見抜き、正しい判断をする時です。", reversed:"混乱した思考や誤解に注意。もっと情報を集めてから判断しましょう。", timingScore:8, timingUpright:"頭がクリアになった今が決断のチャンス。本質を見抜いて動きましょう。", timingReversed:"思考が混乱しています。情報を整理してクリアになってから動いて。" },
+  "swords_2":{ name:"ソードの2", en:"Two of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Swords02.jpg/180px-Swords02.jpg", keywords:["行き詰まり","選択","決断回避"], upright:"難しい選択の前で立ち止まっています。目を開き、現実と向き合う勇気が必要です。", reversed:"情報が明らかになり、決断の準備が整いつつあります。", timingScore:3, timingUpright:"まだ判断材料が揃っていません。目を閉じたままでは正しい選択はできません。", timingReversed:"隠れていた情報が明らかになりつつあります。全てが見えたら動く時。" },
+  "swords_3":{ name:"ソードの3", en:"Three of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Swords03.jpg/180px-Swords03.jpg", keywords:["悲しみ","痛み","喪失"], upright:"心の痛みと向き合っている時期。感情を大切にしながら、一歩ずつ前に進みましょう。", reversed:"悲しみが癒えてきています。回復に向けた一歩を。", timingScore:1, timingUpright:"傷が癒えていない状態で動くのは危険。まず心のケアを最優先に。", timingReversed:"痛みが和らぎ始めています。心が回復したと感じたら、少しずつ前へ。" },
+  "swords_4":{ name:"ソードの4", en:"Four of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Swords04.jpg/180px-Swords04.jpg", keywords:["休息","回復","静寂"], upright:"今は休息と回復が必要な時期。英気を養ってから次の行動に移りましょう。", reversed:"休息から目覚め、再び動き出す準備ができています。", timingScore:2, timingUpright:"休むことも戦略のうち。十分に回復してからが本当の動き時です。", timingReversed:"充電完了の兆し。エネルギーが戻ってきたら、動き出しましょう。" },
+  "swords_5":{ name:"ソードの5", en:"Five of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Swords05.jpg/180px-Swords05.jpg", keywords:["葛藤","敗北","退却"], upright:"勝っても傷が残る争い。今は引き時を見極める知恵が必要です。", reversed:"争いが収まりつつあります。和解や手放しで良い結果が生まれます。", timingScore:2, timingUpright:"今動くと摩擦が生じやすい時期。戦わない選択も大切。", timingReversed:"対立が収まりつつあります。和解できたら、前に進むサインです。" },
+  "swords_6":{ name:"ソードの6", en:"Six of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Swords06.jpg/180px-Swords06.jpg", keywords:["移行","回復","より穏やかな水"], upright:"困難な状況から穏やかな場所へ移行中。嵐は過ぎ去りつつあります。", reversed:"前に進みたいのに引き戻されている状態。何を手放すべきかを考えて。", timingScore:5, timingUpright:"移行期にいます。穏やかな場所に着いてから、次の一手を考えましょう。", timingReversed:"過去に引き戻されていませんか。前に進む覚悟を固めてから動いて。" },
+  "swords_7":{ name:"ソードの7", en:"Seven of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Swords07.jpg/180px-Swords07.jpg", keywords:["欺瞞","戦略","不誠実"], upright:"戦略的な行動が必要ですが、誠実さの範囲内で。騙されていないか確認を。", reversed:"隠されていたことが明らかになる時。正直に向き合うことで解決できます。", timingScore:3, timingUpright:"今の状況に何か隠されたものがないか確認してから動きましょう。", timingReversed:"真実が明らかになりつつあります。全貌が見えてから判断を。" },
+  "swords_8":{ name:"ソードの8", en:"Eight of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Swords08.jpg/180px-Swords08.jpg", keywords:["拘束","無力感","自己制限"], upright:"縛られているように感じていますが、多くは思い込みから来ています。視野を広げて。", reversed:"解放への一歩を踏み出す準備ができています。恐れを超えて進みましょう。", timingScore:3, timingUpright:"自分で自分を縛っていませんか。制限は思い込みかも。視野を広げてから判断を。", timingReversed:"縛りから解き放たれつつあります。自由を感じられたら動き時。" },
+  "swords_9":{ name:"ソードの9", en:"Nine of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Swords09.jpg/180px-Swords09.jpg", keywords:["不安","悪夢","心配"], upright:"心配や不安が大きくなっています。多くは思い込みです。冷静に現実を見つめて。", reversed:"最悪の状況は過ぎ去りつつあります。深呼吸して前を向きましょう。", timingScore:1, timingUpright:"不安に支配されている時の判断は危険。心を落ち着かせることが先です。", timingReversed:"不安が和らぎ始めています。安心感が戻ったら、前に進む準備を。" },
+  "swords_10":{ name:"ソードの10", en:"Ten of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Swords10.jpg/180px-Swords10.jpg", keywords:["終焉","痛み","サイクルの完結"], upright:"困難な終わりの後、新しい始まりへの扉が開かれます。夜明けはすぐそこです。", reversed:"最悪の時期を乗り越え、回復が始まっています。", timingScore:2, timingUpright:"一つのサイクルが終わろうとしています。次の始まりに備えて、今は静かに回復を。", timingReversed:"最悪の時期は過ぎました。回復を感じたら、新しいサイクルへ踏み出して。" },
+  "swords_page":{ name:"ソードのペイジ", en:"Page of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Swords11.jpg/180px-Swords11.jpg", keywords:["好奇心","観察","コミュニケーション"], upright:"鋭い知性と好奇心で情報を探求する時。よく調べて判断しましょう。", reversed:"噂や軽率な言葉への注意。信頼性の高い情報源から確認を。", timingScore:5, timingUpright:"もっと情報を集める時期。十分にリサーチしてから動いても遅くありません。", timingReversed:"不確かな情報に振り回されていませんか。信頼できる情報源を確認して。" },
+  "swords_knight":{ name:"ソードのナイト", en:"Knight of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Swords12.jpg/180px-Swords12.jpg", keywords:["野心","行動力","大胆"], upright:"素早い決断と大胆な行動で進む時。ただし周囲への影響も考慮して。", reversed:"無謀さへの警告。スピードを落として、慎重に進みましょう。", timingScore:7, timingUpright:"考え込むよりも大胆に動く時。ただし、周囲への配慮は忘れずに。", timingReversed:"勢いだけで突っ走ると後悔します。一度立ち止まって冷静に。" },
+  "swords_queen":{ name:"ソードのクイーン", en:"Queen of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Swords13.jpg/180px-Swords13.jpg", keywords:["独立","明晰","誠実さ"], upright:"経験から生まれた知恵と明晰な判断力で進む時。正直に自分の意志を持って。", reversed:"冷淡さへの注意。心を開いて、感情面も大切に判断を。", timingScore:6, timingUpright:"クリアな判断力がある今、自分の意志で決断する時です。", timingReversed:"頭で考えすぎて心がついてきていません。感情面も含めて判断を。" },
+  "swords_king":{ name:"ソードのキング", en:"King of Swords", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Swords14.jpg/180px-Swords14.jpg", keywords:["権威","知性","公正"], upright:"高い知性と公正な判断力で複雑な状況を分析できます。倫理と論理に基づいて進みましょう。", reversed:"独裁的な態度への警告。周囲の声にも耳を傾けて。", timingScore:6, timingUpright:"論理的で公正な分析ができる今、重要な決断に適した時期です。", timingReversed:"自分の正しさに固執していませんか。他の視点も取り入れてから判断を。" },
+  "pentacles_ace":{ name:"ペンタクルのエース", en:"Ace of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Pents01.jpg/180px-Pents01.jpg", keywords:["新しい機会","豊かさ","繁栄"], upright:"物質的な豊かさと新しい機会の扉が開かれています。この機会をしっかり育てましょう。", reversed:"機会を逃しているか、執着が問題です。焦らず見直しを。", timingScore:8, timingUpright:"新しい実りある機会が目の前に。このチャンスを掴むなら今です。", timingReversed:"目の前の機会に気づけていないかも。一度立ち止まって周りを見渡して。" },
+  "pentacles_2":{ name:"ペンタクルの2", en:"Two of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Pents02.jpg/180px-Pents02.jpg", keywords:["バランス","適応","柔軟性"], upright:"複数のことのバランスを保ちながら進んでいます。状況に合わせて柔軟に対応を。", reversed:"手を広げすぎて混乱気味。優先順位を整理しましょう。", timingScore:5, timingUpright:"今はバランスを取ることが大事。一度に全部やろうとせず、一つずつ進めて。", timingReversed:"あれもこれもは無理。優先順位をつけてから動きましょう。" },
+  "pentacles_3":{ name:"ペンタクルの3", en:"Three of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Pents03.jpg/180px-Pents03.jpg", keywords:["チームワーク","スキル","協力"], upright:"専門的なスキルと協力の力で進む時。信頼できる人の助けを借りながら判断しましょう。", reversed:"チームワークの問題や品質の低下に注意。しっかり確認してから進めて。", timingScore:6, timingUpright:"一人で抱え込まず、専門家や仲間の力を借りられる時が動き時。", timingReversed:"協力体制が整っていないなら、まずチーム作りから。一人で無理しないで。" },
+  "pentacles_4":{ name:"ペンタクルの4", en:"Four of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Pents04.jpg/180px-Pents04.jpg", keywords:["安定","保存","執着"], upright:"安定を守りたい気持ちは自然ですが、執着しすぎると成長が止まります。変化も受け入れて。", reversed:"執着を手放すことで、より豊かな流れが戻ってきます。", timingScore:3, timingUpright:"守りに入りすぎていませんか。安定にしがみつくと、新しい可能性を逃します。", timingReversed:"執着を手放し始めている良い兆候。心が軽くなったら動くサインです。" },
+  "pentacles_5":{ name:"ペンタクルの5", en:"Five of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Pents05.jpg/180px-Pents05.jpg", keywords:["困難","喪失","孤立"], upright:"経済的・精神的な困難の時期。助けは近くにあります。サポートを求めることも大切。", reversed:"困難から立ち直りつつあります。回復の兆しが見え始めています。", timingScore:1, timingUpright:"困難な時期に大きな決断は避けて。まずは助けを求め、状況を安定させて。", timingReversed:"回復の兆しが見えています。安定を取り戻したら、前を向く時です。" },
+  "pentacles_6":{ name:"ペンタクルの6", en:"Six of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Pents06.jpg/180px-Pents06.jpg", keywords:["寛大さ","与える","豊かさのバランス"], upright:"与えることと受け取ることのバランスが大切。豊かさを分かち合うことで循環が生まれます。", reversed:"一方的な関係になっていないか確認を。バランスを見直しましょう。", timingScore:6, timingUpright:"与えたものが返ってくる時期。Give&Takeのバランスが良い今、前に進んで。", timingReversed:"一方的に消耗していませんか。バランスを整えてから次のステップへ。" },
+  "pentacles_7":{ name:"ペンタクルの7", en:"Seven of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Pents07.jpg/180px-Pents07.jpg", keywords:["忍耐","長期的投資","収穫前"], upright:"成果が実るまでもう少し時間が必要です。長期的な視点を持って取り組み続けましょう。", reversed:"焦りへの注意。何に投資すべきかを見直す良い時期です。", timingScore:4, timingUpright:"種はまいてあります。収穫まであと少し。焦らず待つのが今は最善。", timingReversed:"このまま待つべきか、方向転換すべきか。立ち止まって再評価を。" },
+  "pentacles_8":{ name:"ペンタクルの8", en:"Eight of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Pents08.jpg/180px-Pents08.jpg", keywords:["職人精神","技術向上","勤勉"], upright:"コツコツと積み重ねることで真の熟達に近づきます。今の仕事に誠実に向き合いましょう。", reversed:"品質より量に走っていないか、完璧主義で進めないでいないか見直しを。", timingScore:5, timingUpright:"今はスキルを磨く時期。準備が十分に整ってから動いても遅くありません。", timingReversed:"完璧を求めすぎて前に進めないなら、「十分良い」で踏み出す勇気を。" },
+  "pentacles_9":{ name:"ペンタクルの9", en:"Nine of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Pents09.jpg/180px-Pents09.jpg", keywords:["豊かさ","独立","達成"], upright:"自分の努力で築いた豊かさを享受する時期。その成果を誇りに思いましょう。", reversed:"物質的豊かさの裏に空虚さを感じていませんか？本当の満足を探してみて。", timingScore:8, timingUpright:"努力が実る収穫の時。自信を持って次のステージへ進みましょう。", timingReversed:"外面は整っていても内面が満たされていないなら、本当に求めるものを見つめ直して。" },
+  "pentacles_10":{ name:"ペンタクルの10", en:"Ten of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Pents10.jpg/180px-Pents10.jpg", keywords:["世代を超えた豊かさ","安定","繁栄"], upright:"長年の努力が実り、確かな安定と繁栄が確立されます。大きな決断に最良のタイミング。", reversed:"家族や財産の問題への注意。本当に大切なものを見つめ直しましょう。", timingScore:9, timingUpright:"長期的な安定と繁栄を見据えた決断に最高のタイミング。大きく動いて大丈夫。", timingReversed:"目先の利益ではなく、長期的に大切なものは何か。そこを見直してから。" },
+  "pentacles_page":{ name:"ペンタクルのペイジ", en:"Page of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Pents11.jpg/180px-Pents11.jpg", keywords:["学習","新しいスキル","向上心"], upright:"新しいスキルや知識を学ぶ姿勢が大切な時期。しっかり調べてから進みましょう。", reversed:"計画倒れや取り組みの甘さに注意。基礎をしっかり固めてから。", timingScore:5, timingUpright:"学びの時期。基礎を固めてから動く方が、結果的に近道です。", timingReversed:"口先だけで動けていないなら、小さなことからでも実践を始めて。" },
+  "pentacles_knight":{ name:"ペンタクルのナイト", en:"Knight of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Pents12.jpg/180px-Pents12.jpg", keywords:["勤勉","信頼性","忍耐"], upright:"着実で信頼できる方法で目標に向かっています。コツコツとした努力が結果をもたらします。", reversed:"頑固な完璧主義が停滞を招いています。少し柔軟に進めてみて。", timingScore:5, timingUpright:"急がず着実に。一歩一歩の積み重ねが最終的に大きな成果に。", timingReversed:"慎重すぎて動けないなら、少し柔軟さを持って。完璧でなくても進めます。" },
+  "pentacles_queen":{ name:"ペンタクルのクイーン", en:"Queen of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Pents13.jpg/180px-Pents13.jpg", keywords:["実践的","豊かさ","現実的な知恵"], upright:"実践的な知恵と現実的な判断力で豊かさをもたらします。大地に根差した選択を。", reversed:"物質への執着や過保護への注意。少し余裕を持って判断を。", timingScore:7, timingUpright:"地に足のついた判断ができる今、実践的な一歩を踏み出すのに良い時。", timingReversed:"心配しすぎて過保護になっていませんか。少しリスクを取る勇気も必要。" },
+  "pentacles_king":{ name:"ペンタクルのキング", en:"King of Pentacles", img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Pents14.jpg/180px-Pents14.jpg", keywords:["豊かさ","ビジネスの成功","安定"], upright:"実践的なビジョンと信頼性で物質的な成功が手に入ります。長期的な視点で進みましょう。", reversed:"物質主義への警告。本当に大切なものを見失わないで。", timingScore:7, timingUpright:"ビジネス的な判断力が冴えている今、大きな決断をするのに適した時期。", timingReversed:"お金や地位だけで判断していませんか。心からの満足も大切に。" }
+};
+
+const MAJOR_KEYS = Object.keys(TAROT_DATA).filter(k => k.startsWith('major_'));
+const ALL_KEYS   = Object.keys(TAROT_DATA);
+
+// ポジション定義（時期占い用）
+const POSITIONS_3 = ["現在の状況・あなたのエネルギー", "時期の流れ・タイミング", "結果・行動へのアドバイス"];
+const POSITIONS_5 = ["現在の状況", "障害・乗り越えるべきこと", "時期の流れ・タイミング", "隠れた影響・気づいていないこと", "結果・行動へのアドバイス"];
+
+let selectedCount = 3;
+let reversedEnabled = false;
+let minorEnabled = false;
+let drawnCards = [];
+
+// 星の背景
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2.5+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${Math.random()*4+2}s;--delay:${Math.random()*5}s;--brightness:${Math.random()*.5+.3};`;
+    c.appendChild(s);
+  }
+})();
+
+// サンプルチップ
+document.querySelectorAll('.example-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.getElementById('item-input').value = chip.dataset.val;
+    document.getElementById('item-input').focus();
+  });
+});
+
+// 枚数ボタン
+document.querySelectorAll('.count-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedCount = parseInt(btn.dataset.count);
+  });
+});
+
+// トグル
+document.getElementById('reversed-toggle').addEventListener('change', e => { reversedEnabled = e.target.checked; });
+document.getElementById('minor-toggle').addEventListener('change',    e => { minorEnabled    = e.target.checked; });
+
+// カードを引く
+function drawCards(count) {
+  const pool = minorEnabled ? ALL_KEYS : MAJOR_KEYS;
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count).map(key => ({
+    key, data: TAROT_DATA[key],
+    reversed: reversedEnabled ? Math.random() < 0.5 : false
+  }));
+}
+
+// カード表示
+function renderCards(cards) {
+  const grid = document.getElementById('cards-grid');
+  const positions = cards.length === 3 ? POSITIONS_3 : POSITIONS_5;
+  grid.innerHTML = '';
+  cards.forEach((card, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'card-wrapper';
+    const frame = document.createElement('div');
+    frame.className = 'card-frame' + (card.reversed ? ' reversed' : '');
+    const img = document.createElement('img');
+    img.alt = card.data.name;
+    img.referrerPolicy = 'no-referrer';
+    img.crossOrigin = 'anonymous';
+    img.loading = 'lazy';
+    img.src = card.data.img;
+    img.onerror = function() {
+      this.onerror = null; this.style.display = 'none';
+      frame.style.background = 'linear-gradient(135deg,#1a0f2e,#2a1f3d)';
+      const fb = document.createElement('div');
+      fb.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;';
+      fb.innerHTML = `<div style="font-size:1.8rem;color:#c9a84c;margin-bottom:6px">✦</div><div style="color:#c9a84c;font-size:.75rem;font-family:Cormorant Garamond,serif;line-height:1.3">${card.data.name}</div>`;
+      frame.appendChild(fb);
+    };
+    const badge = document.createElement('div');
+    badge.className = 'card-badge';
+    badge.textContent = card.reversed ? '逆' : '正';
+    const posNum = document.createElement('div');
+    posNum.className = 'card-pos-num';
+    posNum.textContent = i + 1;
+    frame.appendChild(img); frame.appendChild(badge); frame.appendChild(posNum);
+    const nameEl = document.createElement('div');
+    nameEl.className = 'card-name-label';
+    nameEl.textContent = card.data.name;
+    const posEl = document.createElement('div');
+    posEl.className = 'card-pos-label';
+    posEl.textContent = positions[i];
+    wrapper.appendChild(frame); wrapper.appendChild(nameEl); wrapper.appendChild(posEl);
+    wrapper.addEventListener('click', () => showCardDetail(i, wrapper));
+    grid.appendChild(wrapper);
+    setTimeout(() => wrapper.classList.add('visible'), i * 160 + 100);
+  });
+}
+
+// 個別カード解説
+function showCardDetail(index, wrapper) {
+  document.querySelectorAll('.card-wrapper').forEach(w => w.classList.remove('selected'));
+  wrapper.classList.add('selected');
+  const card = drawnCards[index];
+  const positions = drawnCards.length === 3 ? POSITIONS_3 : POSITIONS_5;
+  const meaning = card.reversed ? card.data.reversed : card.data.upright;
+  const timingMsg = card.reversed ? card.data.timingReversed : card.data.timingUpright;
+  const keywords = card.reversed ? card.data.keywords.map(k => k + '（逆）') : card.data.keywords;
+  const panel = document.getElementById('card-detail-panel');
+  panel.innerHTML = `
+    <div class="reading-card-title">${card.data.name}（${card.data.en}）</div>
+    <div class="reading-position">${positions[index]} ｜ ${card.reversed ? '逆位置' : '正位置'}</div>
+    <hr class="divider">
+    <div class="reading-section-title">✦ キーワード</div>
+    <div style="margin-bottom:16px">${keywords.map(k => `<span class="reading-keyword">${k}</span>`).join('')}</div>
+    <hr class="divider">
+    <div class="reading-section-title">✦ このカードが示すこと</div>
+    <p class="reading-text">${meaning}</p>
+    <hr class="divider">
+    <div class="reading-section-title">✦ タイミングへの示唆</div>
+    <p class="reading-text">${timingMsg}</p>
+  `;
+  const detail = document.getElementById('card-detail');
+  detail.style.display = 'block';
+  detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ========== オフラインリーディング生成 ==========
+
+function calculateTiming(cards) {
+  // タイミングポジションのカードに重みを置く
+  const timingIdx = cards.length === 3 ? 1 : 2;
+  const resultIdx = cards.length === 3 ? 2 : 4;
+
+  let totalScore = 0;
+  cards.forEach((card, i) => {
+    let score = card.data.timingScore;
+    if (card.reversed) score = Math.max(1, 10 - score);
+    // タイミングポジションは重み2倍、結果ポジションは1.5倍
+    if (i === timingIdx) score *= 2;
+    else if (i === resultIdx) score *= 1.5;
+    totalScore += score;
+  });
+
+  const avg = totalScore / (cards.length + (cards.length === 3 ? 1.5 : 2.5));
+
+  if (avg >= 8)   return 'now';
+  if (avg >= 6.5) return 'soon';
+  if (avg >= 5)   return 'month';
+  if (avg >= 3.5) return 'three';
+  if (avg >= 2.5) return 'half';
+  return 'wait';
+}
+
+function generateReading(cards, topic) {
+  const positions = cards.length === 3 ? POSITIONS_3 : POSITIONS_5;
+  const target = topic || '気になっていること';
+  const timing = calculateTiming(cards);
+
+  // 各カードのタイミングメッセージを集める
+  const insights = cards.map((card, i) => {
+    const msg = card.reversed ? card.data.timingReversed : card.data.timingUpright;
+    const orient = card.reversed ? '逆位置' : '正位置';
+    return { pos: positions[i], name: card.data.name, orient, msg };
+  });
+
+  // タイミングに応じた導入文
+  const intros = {
+    now: `「${target}」について、カードは力強く「今が動き時」と告げています。`,
+    soon: `「${target}」について、カードは近いうちに良い機会が訪れることを示しています。`,
+    month: `「${target}」について、カードは少し準備期間を経てから動くことを勧めています。`,
+    three: `「${target}」について、カードは焦らずじっくりと時を待つことを示しています。`,
+    half: `「${target}」について、カードはもう少し長い目で見ることを勧めています。`,
+    wait: `「${target}」について、カードは今は動かず、内側を見つめる時期だと伝えています。`
+  };
+
+  // 各カードの解説を組み立て
+  let body = intros[timing] + '\n\n';
+
+  insights.forEach((ins, i) => {
+    body += `【${ins.pos}】に現れた${ins.name}（${ins.orient}）は、${ins.msg}\n`;
+    if (i < insights.length - 1) body += '\n';
+  });
+
+  // タイミングに応じた締めの文
+  const closings = {
+    now: `\n\nカード全体が前進のエネルギーに満ちています。あなたの中にある「動きたい」という直感は正しいようです。このタイミングを信じて、自信を持って一歩を踏み出してください。星々があなたの旅路を照らしています。`,
+    soon: `\n\nもう少しだけ準備を整えれば、最高のタイミングで動き出すことができます。焦る必要はありませんが、チャンスの兆しが見えたら素早く行動に移しましょう。流れはあなたの味方です。`,
+    month: `\n\n今すぐではなくとも、決して遠い未来でもありません。今は情報を集め、計画を練り、心と環境の準備を整える時期です。準備が万端になったと感じた時が、あなたにとっての最良のタイミングになるでしょう。`,
+    three: `\n\n焦りは禁物です。今は種をまき、土壌を育てる時期。目に見える変化がなくても、水面下では確実に何かが育っています。3ヶ月ほどを目安に、自然と「今だ」と感じる瞬間が訪れるでしょう。`,
+    half: `\n\n大きな決断には十分な準備期間が必要です。今は自分を見つめ直し、本当に望む方向を明確にする時間として使いましょう。半年ほど経った頃、状況も心境も大きく変わり、より確信を持って動けるようになるでしょう。`,
+    wait: `\n\n今は静かに内面と向き合う時期です。無理に動こうとするよりも、休息と内省の時間を大切にしてください。霧が晴れ、視界がクリアになる時が必ず来ます。その時こそが、真の動き時です。あなたのペースを信じて。`
+  };
+
+  body += closings[timing];
+
+  return { timing, body };
+}
+
+// 判定バナー
+function showVerdict(timing) {
+  const MAP = {
+    now:   { cls:'timing-now',   icon:'✨', text:'今が動き時！',             sub:'迷わず一歩を踏み出しましょう' },
+    soon:  { cls:'timing-soon',  icon:'🌙', text:'近いうちにチャンス到来',     sub:'準備を整えておいて' },
+    month: { cls:'timing-soon',  icon:'⭐', text:'1ヶ月ほど準備期間を',       sub:'少し整えてから動くのが吉' },
+    three: { cls:'timing-wait',  icon:'🌿', text:'3ヶ月ほどじっくり待って',   sub:'焦らず土壌を育てる時期' },
+    half:  { cls:'timing-wait',  icon:'🍂', text:'半年ほど熟成させて',         sub:'自分を見つめ直す時間を' },
+    wait:  { cls:'timing-later', icon:'🔮', text:'今は動かず内面を充実させて', sub:'タイミングは必ず訪れます' },
+  };
+  const v = MAP[timing] || MAP['month'];
+  const area = document.getElementById('verdict-area');
+  area.innerHTML = `
+    <div class="verdict-banner ${v.cls} reading-animate" style="margin-bottom:14px">
+      <div class="verdict-icon">${v.icon}</div>
+      <div class="verdict-body">
+        <div class="verdict-label">✦ タイミング判定</div>
+        <div class="verdict-text">${v.text}</div>
+        <div class="verdict-sub">${v.sub}</div>
+      </div>
+    </div>
+  `;
+}
+
+// タイプライター表示
+function typewriterDisplay(container, text, speed = 18) {
+  return new Promise(resolve => {
+    container.innerHTML = '';
+    const cursor = document.createElement('span');
+    cursor.className = 'streaming-cursor';
+    container.appendChild(cursor);
+    let idx = 0;
+    const interval = setInterval(() => {
+      if (idx < text.length) {
+        container.insertBefore(document.createTextNode(text[idx]), cursor);
+        idx++;
+      } else {
+        clearInterval(interval);
+        cursor.remove();
+        resolve();
+      }
+    }, speed);
+  });
+}
+
+// ドローボタン
+document.getElementById('draw-btn').addEventListener('click', async () => {
+  const itemInput = document.getElementById('item-input').value.trim();
+  const drawBtn   = document.getElementById('draw-btn');
+  const loading   = document.getElementById('loading');
+  const cardsArea = document.getElementById('cards-area');
+  const aiPanel   = document.getElementById('ai-panel');
+  const aiContent = document.getElementById('ai-content');
+  const resetBtn  = document.getElementById('reset-btn');
+  const verdictArea = document.getElementById('verdict-area');
+  const cardDetail  = document.getElementById('card-detail');
+
+  drawBtn.disabled = true;
+  loading.style.display = 'block';
+  cardsArea.style.display = 'none';
+  aiPanel.style.display = 'none';
+  cardDetail.style.display = 'none';
+  verdictArea.innerHTML = '';
+
+  await new Promise(r => setTimeout(r, 700));
+
+  drawnCards = drawCards(selectedCount);
+  loading.style.display = 'none';
+  cardsArea.style.display = 'block';
+  resetBtn.style.display = 'block';
+  renderCards(drawnCards);
+
+  // リーディング生成（オフライン）
+  const result = generateReading(drawnCards, itemInput);
+
+  // 判定バナー
+  showVerdict(result.timing);
+
+  // リーディングパネル
+  aiPanel.style.display = 'block';
+  document.getElementById('ai-panel-title').textContent =
+    itemInput ? `✦ 「${itemInput}」のタイミング` : '✦ タロットからのメッセージ';
+  aiPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  await typewriterDisplay(aiContent, result.body);
+});
+
+// リセット
+document.getElementById('reset-btn').addEventListener('click', () => {
+  document.getElementById('draw-btn').disabled = false;
+  document.getElementById('cards-area').style.display = 'none';
+  document.getElementById('reset-btn').style.display = 'none';
+  document.getElementById('verdict-area').innerHTML = '';
+  document.getElementById('card-detail').style.display = 'none';
+  drawnCards = [];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
